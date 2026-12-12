@@ -1,6 +1,6 @@
 import React from 'react';
-import {StyleSheet, Text, View, AsyncStorage, TouchableOpacity} from 'react-native';
-import {FileSystem} from 'expo';
+import {StyleSheet, Text, View, TouchableOpacity} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default class App extends React.Component{
 	state={
@@ -58,7 +58,7 @@ export default class App extends React.Component{
 				//只有一條路徑，又選到first，沒地方可以move
 
 				let temps=pathOriginal.split("/");
-				temp=temps.pop();
+				let temp=temps.pop();
 				temps=temps.slice(1);
 				let isAllParentsSame=temps.every(e=>e===temp);
 				//只有一條路徑，選到的parents又都一樣，沒地方可以move

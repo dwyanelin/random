@@ -2,16 +2,28 @@ import React from 'react';
 import {StyleSheet, Text, View, TouchableOpacity} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default class App extends React.Component{
-	state={
+interface AppState{
+	actions:string[];
+	names:string[];
+	paths:string[];
+	actionsIndex?:number;
+	namesIndex?:number;
+	pathOriginal?:string;
+	pathTarget?:string;
+	randomTime?:number;
+}
+
+export default class App extends React.Component<Record<string, never>, AppState>{
+	state:AppState={
 		actions:["add", "delete", "move"],
 		names:["a", "b", "c"],
 		paths:["."],
 	};
 
 	async componentDidMount(){
-		let paths=JSON.parse(await AsyncStorage.getItem('paths'));
-		if(paths!==null){
+		const storedPaths=await AsyncStorage.getItem('paths');
+		if(storedPaths!==null){
+			const paths=JSON.parse(storedPaths) as string[];
 			this.setState({paths});
 		}
 		this.random();
@@ -19,11 +31,11 @@ export default class App extends React.Component{
 
 	random=()=>{
 		try{
-			let actions=JSON.parse(JSON.stringify(this.state.actions));//deep copy
-			let names=JSON.parse(JSON.stringify(this.state.names));
-			let paths=JSON.parse(JSON.stringify(this.state.paths));
+			let actions=JSON.parse(JSON.stringify(this.state.actions)) as string[];//deep copy
+			let names=JSON.parse(JSON.stringify(this.state.names)) as string[];
+			let paths=JSON.parse(JSON.stringify(this.state.paths)) as string[];
 
-			let actionsIndex;
+			let actionsIndex:number;
 			if(paths.length===1){//路徑array為空，只能add
 				actionsIndex=0;//0, add
 			}
@@ -36,9 +48,9 @@ export default class App extends React.Component{
 			let namesIndex=Math.floor(Math.random()*names.length);//add要加的資料夾名稱
 			let randomTime=Math.floor(Math.random()*5)+5;
 
-			let pathOriginal;
-			let pathTarget;
-			let pathNext;
+			let pathOriginal:string|undefined;
+			let pathTarget:string|undefined;
+			let pathNext:string|undefined;
 
 			if(actions[actionsIndex]==="add"){//隨機取name，加入paths
 				pathOriginal=paths[Math.floor(Math.random()*paths.length)];
@@ -49,7 +61,8 @@ export default class App extends React.Component{
 			}
 			else if(actions[actionsIndex]==="delete"){
 				pathOriginal=paths[Math.floor(Math.random()*(paths.length-1))+1];//不能刪掉根目錄
-				paths=paths.filter(e=>!e.includes(pathOriginal));//目標的子資料夾，路徑都會包含母資料夾路徑
+				const original=pathOriginal;
+				paths=paths.filter(e=>!e.includes(original));//目標的子資料夾，路徑都會包含母資料夾路徑
 			}
 			else if(actions[actionsIndex]==="move"){//將隨機取到的paths的name切出來，刪除paths，加入隨機paths
 				let isOneLine=paths.filter(e=>(e.match(/\//g)||[]).length===1).length===1;
@@ -75,7 +88,9 @@ export default class App extends React.Component{
 					pathNext=pathTarget+"/"+temp;
 				}
 
-				paths=paths.map(e=>e.replace(pathOriginal, pathNext));
+				const original=pathOriginal;
+				const next=pathNext;
+				paths=paths.map(e=>e.replace(original, next));
 			}
 
 			this.setState({actionsIndex, namesIndex, pathOriginal, pathTarget, randomTime});
@@ -105,13 +120,15 @@ export default class App extends React.Component{
 		}=this.state;
 
 		paths.sort();
+		const action=actionsIndex!==undefined?actions[actionsIndex]:undefined;
+		const name=namesIndex!==undefined?names[namesIndex]:undefined;
 
 		return (
 			<View style={styles.container}>
-				<Text>下一步動作：{actions[actionsIndex]}</Text>
-				{actions[actionsIndex]==="add"?
-					<Text>將{names[namesIndex]}資料夾，加到路徑{pathOriginal}</Text>
-				:actions[actionsIndex]==="move"?
+				<Text>下一步動作：{action}</Text>
+				{action==="add"?
+					<Text>將{name}資料夾，加到路徑{pathOriginal}</Text>
+				:action==="move"?
 					<Text>將路徑{pathOriginal}，移動到{pathTarget}（包含子資料夾）</Text>
 				:
 					<Text>將路徑{pathOriginal}刪掉（包含子資料夾）</Text>

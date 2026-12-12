@@ -1,7 +1,7 @@
 {
   "name": "random",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -16,7 +16,9 @@
     "react-native": "0.88.2"
   },
   "devDependencies": {
-    "babel-preset-expo": "~58.0.30"
+    "@types/react": "~19.3.3",
+    "babel-preset-expo": "~58.0.30",
+    "typescript": "~6.0.3"
   },
   "private": true,
   "packageManager": "pnpm@12.29.0"
